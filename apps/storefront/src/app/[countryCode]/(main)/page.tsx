@@ -23,9 +23,9 @@ export async function generateMetadata(props: {
   const [origin, regions] = await Promise.all([getSiteOrigin(), listRegions()])
 
   return {
-    title: "Medusa Next.js Starter Template",
+    title: "Khoj Clothings",
     description:
-      "A performant frontend ecommerce starter template with Next.js 16 and Medusa.",
+      "Explore KHOJ Clothings for premium, trend-driven fashion. Discover stylish clothing, fresh collections, and everyday essentials designed to express your individuality. Shop online in Bangladesh.",
     alternates: {
       canonical: `${origin}/${countryCode}`,
       languages: {
