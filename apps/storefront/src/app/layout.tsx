@@ -23,7 +23,7 @@
 // }
 
 
-
+import MetaPixel from "@modules/common/components/meta-pixel"
 import { getBaseURL } from "@lib/util/env"
 import { Metadata } from "next"
 import "../styles/globals.css"
@@ -43,6 +43,7 @@ export default function RootLayout(props: {
       </head>
       <body>
         {/* <StorefrontEntry> */}
+         <MetaPixel />
           <main className="relative">{props.children}</main>
         {/* </StorefrontEntry> */}
       </body>
