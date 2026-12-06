@@ -955,7 +955,7 @@ export default function ProductActions({
           {...{
             toolname: "add_to_cart",
             tooldescription:
-              "Add the selected product variant to the shopping cart",
+              "Add the selected product variant to the Shopping Cart",
           }}
         >
           <input type="hidden" name="product_id" value={product.id} />
@@ -1026,7 +1026,7 @@ export default function ProductActions({
               : !inStock || !isValidVariant
               ? "Out of stock"
               : isAdded
-              ? "âœ“ Added to cart"
+              ? "✓ Added to cart"
               : "Add to cart"}
           </Button>
         </form>
