@@ -1,3 +1,233 @@
+// // // "use client"
+
+// // // import { addToCart } from "@lib/data/cart"
+// // // import { useIntersection } from "@lib/hooks/use-in-view"
+// // // import { notifyCartUpdated } from "@lib/util/cart-events"
+// // // import { isVariantInStock } from "@lib/util/inventory"
+// // // import { HttpTypes } from "@medusajs/types"
+// // // import { Button } from "@modules/common/components/ui"
+// // // import Divider from "@modules/common/components/divider"
+// // // import OptionSelect from "@modules/products/components/product-actions/option-select"
+// // // import { isEqual } from "lodash"
+// // // import { useParams, usePathname } from "next/navigation"
+// // // import { FormEvent, useEffect, useMemo, useRef, useState } from "react"
+// // // import ProductPrice from "../product-price"
+// // // import MobileActions from "./mobile-actions"
+// // // import { useRouter } from "next/navigation"
+
+// // // type ProductActionsProps = {
+// // //   product: HttpTypes.StoreProduct
+// // //   region: HttpTypes.StoreRegion
+// // //   disabled?: boolean
+// // // }
+
+// // // const optionsAsKeymap = (
+// // //   variantOptions: HttpTypes.StoreProductVariant["options"]
+// // // ) => {
+// // //   return variantOptions?.reduce((acc: Record<string, string>, varopt) => {
+// // //     if (varopt.option_id) acc[varopt.option_id] = varopt.value
+// // //     return acc
+// // //   }, {})
+// // // }
+
+// // // const getDefaultVariant = (product: HttpTypes.StoreProduct) =>
+// // //   product.variants?.find(isVariantInStock) ?? product.variants?.[0]
+
+// // // export default function ProductActions({
+// // //   product,
+// // //   disabled,
+// // // }: ProductActionsProps) {
+// // //   const router = useRouter()
+// // //   const pathname = usePathname()
+// // //   // Preselected on the server so the form posts a valid variant without JavaScript.
+// // //   // The page is statically rendered, so `?v_id=` is applied after hydration.
+// // //   const [options, setOptions] = useState<Record<string, string | undefined>>(
+// // //     () => optionsAsKeymap(getDefaultVariant(product)?.options ?? null) ?? {}
+// // //   )
+// // //   const [isUrlVariantApplied, setIsUrlVariantApplied] = useState(false)
+// // //   const [isAdding, setIsAdding] = useState(false)
+// // //   const countryCode = useParams().countryCode as string
+
+// // //   const selectedVariant = useMemo(() => {
+// // //     if (!product.variants || product.variants.length === 0) {
+// // //       return
+// // //     }
+
+// // //     return product.variants.find((v) => {
+// // //       const variantOptions = optionsAsKeymap(v.options)
+// // //       return isEqual(variantOptions, options)
+// // //     })
+// // //   }, [product.variants, options])
+
+// // //   // update the options when a variant is selected
+// // //   const setOptionValue = (optionId: string, value: string) => {
+// // //     setOptions((prev) => ({
+// // //       ...prev,
+// // //       [optionId]: value,
+// // //     }))
+// // //   }
+
+// // //   //check if the selected options produce a valid variant
+// // //   const isValidVariant = useMemo(() => {
+// // //     return product.variants?.some((v) => {
+// // //       const variantOptions = optionsAsKeymap(v.options)
+// // //       return isEqual(variantOptions, options)
+// // //     })
+// // //   }, [product.variants, options])
+
+// // //   useEffect(() => {
+// // //     const variantId = new URLSearchParams(window.location.search).get("v_id")
+// // //     const variant = product.variants?.find((v) => v.id === variantId)
+// // //     if (variant) {
+// // //       setOptions(optionsAsKeymap(variant.options) ?? {})
+// // //     }
+// // //     setIsUrlVariantApplied(true)
+// // //   }, [product.variants])
+
+// // //   useEffect(() => {
+// // //     if (!isUrlVariantApplied) {
+// // //       return
+// // //     }
+
+// // //     const params = new URLSearchParams(window.location.search)
+// // //     const value = isValidVariant ? selectedVariant?.id : null
+
+// // //     if (params.get("v_id") === value) {
+// // //       return
+// // //     }
+
+// // //     if (value) {
+// // //       params.set("v_id", value)
+// // //     } else {
+// // //       params.delete("v_id")
+// // //     }
+
+// // //     router.replace(pathname + "?" + params.toString())
+// // //   }, [selectedVariant, isValidVariant, isUrlVariantApplied])
+
+// // //   const inStock = useMemo(
+// // //     () => isVariantInStock(selectedVariant),
+// // //     [selectedVariant]
+// // //   )
+
+// // //   const actionsRef = useRef<HTMLDivElement>(null)
+
+// // //   const inView = useIntersection(actionsRef, "0px")
+
+// // //   // add the selected variant to the cart
+// // //   const handleAddToCart = async () => {
+// // //     if (!selectedVariant?.id) return null
+
+// // //     setIsAdding(true)
+
+// // //     await addToCart({
+// // //       variantId: selectedVariant.id,
+// // //       quantity: 1,
+// // //       countryCode,
+// // //     })
+// // //     notifyCartUpdated()
+
+// // //     setIsAdding(false)
+// // //   }
+
+// // //   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+// // //     event.preventDefault()
+// // //     handleAddToCart()
+// // //   }
+
+// // //   return (
+// // //     <>
+// // //       <div className="flex flex-col gap-y-2" ref={actionsRef}>
+// // //         <form
+// // //           method="post"
+// // //           action={`/${countryCode}/cart/add`}
+// // //           onSubmit={handleSubmit}
+// // //           className="flex flex-col gap-y-2"
+// // //           {...{
+// // //             toolname: "add_to_cart",
+// // //             tooldescription:
+// // //               "Add the selected product variant to the shopping cart",
+// // //           }}
+// // //         >
+// // //           <input type="hidden" name="product_id" value={product.id} />
+// // //           <input
+// // //             type="hidden"
+// // //             name="variant_id"
+// // //             value={isValidVariant ? selectedVariant?.id ?? "" : ""}
+// // //           />
+// // //           <input type="hidden" name="quantity" value="1" />
+// // //           <div>
+// // //             {(product.variants?.length ?? 0) > 1 && (
+// // //               <div className="flex flex-col gap-y-4">
+// // //                 {(product.options || []).map((option) => {
+// // //                   return (
+// // //                     <div key={option.id}>
+// // //                       <OptionSelect
+// // //                         option={option}
+// // //                         current={options[option.id]}
+// // //                         updateOption={setOptionValue}
+// // //                         title={option.title ?? ""}
+// // //                         name={`options[${option.id}]`}
+// // //                         data-testid="product-options"
+// // //                         disabled={!!disabled || isAdding}
+// // //                       />
+// // //                     </div>
+// // //                   )
+// // //                 })}
+// // //                 <Divider />
+// // //               </div>
+// // //             )}
+// // //           </div>
+
+// // //           <ProductPrice product={product} variant={selectedVariant} />
+
+// // //           {selectedVariant && isValidVariant && (
+// // //             <p
+// // //               className="text-small-regular text-ui-fg-subtle"
+// // //               data-testid="product-availability"
+// // //             >
+// // //               {inStock ? "In stock" : "Out of stock"}
+// // //             </p>
+// // //           )}
+
+// // //           <Button
+// // //             type="submit"
+// // //             disabled={
+// // //               !inStock ||
+// // //               !selectedVariant ||
+// // //               !!disabled ||
+// // //               isAdding ||
+// // //               !isValidVariant
+// // //             }
+// // //             variant="primary"
+// // //             className="w-full h-10"
+// // //             isLoading={isAdding}
+// // //             data-testid="add-product-button"
+// // //           >
+// // //             {!selectedVariant
+// // //               ? "Select variant"
+// // //               : !inStock || !isValidVariant
+// // //               ? "Out of stock"
+// // //               : "Add to cart"}
+// // //           </Button>
+// // //         </form>
+// // //         <MobileActions
+// // //           product={product}
+// // //           variant={selectedVariant}
+// // //           options={options}
+// // //           updateOptions={setOptionValue}
+// // //           inStock={inStock}
+// // //           handleAddToCart={handleAddToCart}
+// // //           isAdding={isAdding}
+// // //           show={!inView}
+// // //           optionsDisabled={!!disabled || isAdding}
+// // //         />
+// // //       </div>
+// // //     </>
+// // //   )
+// // // }
+
+
 // // "use client"
 
 // // import { addToCart } from "@lib/data/cart"
@@ -46,6 +276,7 @@
 // //   )
 // //   const [isUrlVariantApplied, setIsUrlVariantApplied] = useState(false)
 // //   const [isAdding, setIsAdding] = useState(false)
+// //   const [isAdded, setIsAdded] = useState(false)
 // //   const countryCode = useParams().countryCode as string
 
 // //   const selectedVariant = useMemo(() => {
@@ -61,6 +292,7 @@
 
 // //   // update the options when a variant is selected
 // //   const setOptionValue = (optionId: string, value: string) => {
+// //     setIsAdded(false)
 // //     setOptions((prev) => ({
 // //       ...prev,
 // //       [optionId]: value,
@@ -128,6 +360,7 @@
 // //     notifyCartUpdated()
 
 // //     setIsAdding(false)
+// //     setIsAdded(true)
 // //   }
 
 // //   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -208,6 +441,8 @@
 // //               ? "Select variant"
 // //               : !inStock || !isValidVariant
 // //               ? "Out of stock"
+// //               : isAdded
+// //               ? "Added to cart"
 // //               : "Add to cart"}
 // //           </Button>
 // //         </form>
@@ -219,6 +454,7 @@
 // //           inStock={inStock}
 // //           handleAddToCart={handleAddToCart}
 // //           isAdding={isAdding}
+// //           isAdded={isAdded}
 // //           show={!inView}
 // //           optionsDisabled={!!disabled || isAdding}
 // //         />
@@ -227,7 +463,6 @@
 // //   )
 // // }
 
-
 // "use client"
 
 // import { addToCart } from "@lib/data/cart"
@@ -235,7 +470,7 @@
 // import { notifyCartUpdated } from "@lib/util/cart-events"
 // import { isVariantInStock } from "@lib/util/inventory"
 // import { HttpTypes } from "@medusajs/types"
-// import { Button } from "@modules/common/components/ui"
+// import { Button, clx } from "@modules/common/components/ui"
 // import Divider from "@modules/common/components/divider"
 // import OptionSelect from "@modules/products/components/product-actions/option-select"
 // import { isEqual } from "lodash"
@@ -433,7 +668,11 @@
 //               !isValidVariant
 //             }
 //             variant="primary"
-//             className="w-full h-10"
+//             className={clx(
+//               "w-full h-10",
+//               isAdded &&
+//                 "!bg-[#2f6b4f] !text-white hover:!bg-[#275a42]"
+//             )}
 //             isLoading={isAdding}
 //             data-testid="add-product-button"
 //           >
@@ -442,7 +681,7 @@
 //               : !inStock || !isValidVariant
 //               ? "Out of stock"
 //               : isAdded
-//               ? "Added to cart"
+//               ? "✓ Added to cart"
 //               : "Add to cart"}
 //           </Button>
 //         </form>
@@ -463,6 +702,11 @@
 //   )
 // }
 
+
+// top one is without meta pixel and cap
+
+
+
 "use client"
 
 import { addToCart } from "@lib/data/cart"
@@ -479,6 +723,12 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from "react"
 import ProductPrice from "../product-price"
 import MobileActions from "./mobile-actions"
 import { useRouter } from "next/navigation"
+
+declare global {
+  interface Window {
+    fbq?: (...args: any[]) => void
+  }
+}
 
 type ProductActionsProps = {
   product: HttpTypes.StoreProduct
@@ -504,15 +754,60 @@ export default function ProductActions({
 }: ProductActionsProps) {
   const router = useRouter()
   const pathname = usePathname()
+
   // Preselected on the server so the form posts a valid variant without JavaScript.
   // The page is statically rendered, so `?v_id=` is applied after hydration.
   const [options, setOptions] = useState<Record<string, string | undefined>>(
     () => optionsAsKeymap(getDefaultVariant(product)?.options ?? null) ?? {}
   )
+
   const [isUrlVariantApplied, setIsUrlVariantApplied] = useState(false)
   const [isAdding, setIsAdding] = useState(false)
   const [isAdded, setIsAdded] = useState(false)
+
   const countryCode = useParams().countryCode as string
+
+  // Prevent duplicate ViewContent events for the same product.
+  const viewContentSentFor = useRef<string | null>(null)
+
+  // Meta Pixel + Conversions API: ViewContent
+  useEffect(() => {
+    if (!product?.id || viewContentSentFor.current === product.id) {
+      return
+    }
+
+    viewContentSentFor.current = product.id
+
+    const eventId = `viewcontent-${product.id}-${crypto.randomUUID()}`
+
+    const customData = {
+      content_ids: [product.id],
+      content_name: product.title,
+      content_type: "product",
+    }
+
+    // Browser Pixel event
+    window.fbq?.("track", "ViewContent", customData, {
+      eventID: eventId,
+    })
+
+    // Server-side Conversions API event
+    fetch("/api/meta/events", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        event_name: "ViewContent",
+        event_id: eventId,
+        event_source_url: window.location.href,
+        user_data: {},
+        custom_data: customData,
+      }),
+    }).catch((error) => {
+      console.error("Meta ViewContent CAPI error:", error)
+    })
+  }, [product.id, product.title])
 
   const selectedVariant = useMemo(() => {
     if (!product.variants || product.variants.length === 0) {
@@ -525,7 +820,7 @@ export default function ProductActions({
     })
   }, [product.variants, options])
 
-  // update the options when a variant is selected
+  // Update the options when a variant is selected.
   const setOptionValue = (optionId: string, value: string) => {
     setIsAdded(false)
     setOptions((prev) => ({
@@ -534,7 +829,7 @@ export default function ProductActions({
     }))
   }
 
-  //check if the selected options produce a valid variant
+  // Check if the selected options produce a valid variant.
   const isValidVariant = useMemo(() => {
     return product.variants?.some((v) => {
       const variantOptions = optionsAsKeymap(v.options)
@@ -545,9 +840,11 @@ export default function ProductActions({
   useEffect(() => {
     const variantId = new URLSearchParams(window.location.search).get("v_id")
     const variant = product.variants?.find((v) => v.id === variantId)
+
     if (variant) {
       setOptions(optionsAsKeymap(variant.options) ?? {})
     }
+
     setIsUrlVariantApplied(true)
   }, [product.variants])
 
@@ -581,21 +878,65 @@ export default function ProductActions({
 
   const inView = useIntersection(actionsRef, "0px")
 
-  // add the selected variant to the cart
+  // Add the selected variant to the cart.
+
+  // Add the selected variant to the cart.
   const handleAddToCart = async () => {
-    if (!selectedVariant?.id) return null
+    if (!selectedVariant?.id || isAdding) return null
 
     setIsAdding(true)
 
-    await addToCart({
-      variantId: selectedVariant.id,
-      quantity: 1,
-      countryCode,
-    })
-    notifyCartUpdated()
+    try {
+      await addToCart({
+        variantId: selectedVariant.id,
+        quantity: 1,
+        countryCode,
+      })
 
-    setIsAdding(false)
-    setIsAdded(true)
+      // Existing cart functionality
+      notifyCartUpdated()
+      setIsAdded(true)
+
+      // Meta Pixel + Conversions API: AddToCart
+      const eventId = `addtocart-${product.id}-${crypto.randomUUID()}`
+
+      const customData = {
+        content_ids: [product.id],
+        content_name: product.title,
+        content_type: "product",
+        contents: [
+          {
+            id: selectedVariant.id,
+            quantity: 1,
+          },
+        ],
+      }
+
+      // Browser Pixel event
+      window.fbq?.("track", "AddToCart", customData, {
+        eventID: eventId,
+      })
+
+      // Server-side Conversions API event
+      fetch("/api/meta/events", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          event_name: "AddToCart",
+          event_id: eventId,
+          event_source_url: window.location.href,
+          user_data: {},
+          custom_data: customData,
+        }),
+      }).catch((error) => {
+        console.error("Meta AddToCart CAPI error:", error)
+      })
+
+    } finally {
+      setIsAdding(false)
+    }
   }
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -618,12 +959,15 @@ export default function ProductActions({
           }}
         >
           <input type="hidden" name="product_id" value={product.id} />
+
           <input
             type="hidden"
             name="variant_id"
             value={isValidVariant ? selectedVariant?.id ?? "" : ""}
           />
+
           <input type="hidden" name="quantity" value="1" />
+
           <div>
             {(product.variants?.length ?? 0) > 1 && (
               <div className="flex flex-col gap-y-4">
@@ -642,6 +986,7 @@ export default function ProductActions({
                     </div>
                   )
                 })}
+
                 <Divider />
               </div>
             )}
@@ -681,10 +1026,11 @@ export default function ProductActions({
               : !inStock || !isValidVariant
               ? "Out of stock"
               : isAdded
-              ? "✓ Added to cart"
+              ? "âœ“ Added to cart"
               : "Add to cart"}
           </Button>
         </form>
+
         <MobileActions
           product={product}
           variant={selectedVariant}
